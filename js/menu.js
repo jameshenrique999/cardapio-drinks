@@ -4,10 +4,15 @@ import { h, $ } from "./dom.js";
 
 const MAX_QTY = 10;
 const STORE = "cardapio-drinks:carrinho";
+const NAME = "cardapio-drinks:nome";
+let customer = loadName();
 const cart = loadCart(); // { [drinkId]: { quantity, notes } }
 let attempt = { payload: "", id: "" };
 let sending = false;
 
+function loadName() {
+  try { return (localStorage.getItem(NAME) || "").trim().slice(0, 60); } catch { return ""; }
+}
 function loadCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORE)) || {};
@@ -82,11 +87,49 @@ const summaryRows = (items) => items.map((d) =>
   h("li", {}, h("span", { class: "summary-qty" }, `${d.quantity}×`),
     h("div", {}, h("strong", {}, d.name), d.notes.trim() && h("p", {}, d.notes.trim()))));
 
+// -------------------------------------------------------------------- nome
+function showName() {
+  document.querySelectorAll("[data-name]").forEach((el) => { el.textContent = customer; });
+  $("#hello").hidden = !customer;
+}
+function askName() {
+  $("#name").value = customer;
+  $("#name-error").hidden = true;
+  if (!$("#welcome").open) $("#welcome").showModal();
+}
+$("#welcome-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("#name").value.trim().replace(/\s+/g, " ");
+  $("#name-error").hidden = Boolean(name);
+  if (!name) { $("#name").focus(); return; }
+  customer = name;
+  try { localStorage.setItem(NAME, name); } catch { /* navegação privada: vale até fechar a página */ }
+  showName();
+  $("#welcome").close();
+});
+// Sem nome não dá para dispensar a pergunta; ao trocar, dá para desistir.
+$("#welcome").addEventListener("cancel", (e) => { if (!customer) e.preventDefault(); });
+document.querySelectorAll("[data-rename]").forEach((b) => b.addEventListener("click", () => { if (!sending) askName(); }));
+
 // ------------------------------------------------------------------ pedido
 function showError(message) {
   $("#order-error").textContent = message;
   $("#order-error").hidden = !message;
 }
+
+function clearCart() {
+  for (const key of Object.keys(cart)) delete cart[key];
+  attempt = { payload: "", id: "" };
+  saveCart();
+  render();
+}
+// Cancela antes do envio: esvazia o pedido e volta ao cardápio.
+$("#discard").addEventListener("click", () => {
+  if (sending) return;
+  clearCart();
+  $("#order").close();
+  scrollTo({ top: 0 });
+});
 
 $("#open-order").addEventListener("click", () => {
   $("#summary").replaceChildren(...summaryRows(chosen()));
@@ -128,24 +171,21 @@ async function sendOrder(name, items) {
 $("#order-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (sending) return;
-  const name = $("#name").value.trim();
-  if (!name) { showError("Escreva seu nome para a gente saber de quem é o pedido."); $("#name").focus(); return; }
+  const name = customer;
+  if (!name) { askName(); return; }
   if (!configured) { showError("O cardápio ainda não está recebendo pedidos."); return; }
 
   const items = chosen();
   sending = true;
   showError("");
-  $("#send").disabled = true;
+  $("#send").disabled = $("#discard").disabled = true;
   $("#send").textContent = "Enviando…";
   try {
     const id = await sendOrder(name, items.map((d) => ({ drink_id: d.id, quantity: d.quantity, notes: d.notes.trim() })));
     $("#done-id").textContent = id;
     $("#done-text").textContent = `${name}, seu pedido já chegou ao bar.`;
     $("#done-items").replaceChildren(...summaryRows(items));
-    for (const key of Object.keys(cart)) delete cart[key];
-    attempt = { payload: "", id: "" };
-    saveCart();
-    render();
+    clearCart();
     $("#order").close();
     $("#done").showModal();
   } catch (err) {
@@ -153,7 +193,7 @@ $("#order-form").addEventListener("submit", async (e) => {
     showError(err.friendly ? err.message : "Não conseguimos enviar. Confira a internet e toque em Enviar de novo; o pedido não será duplicado.");
   } finally {
     sending = false;
-    $("#send").disabled = false;
+    $("#send").disabled = $("#discard").disabled = false;
     $("#send").textContent = "Enviar pedido";
   }
 });
@@ -162,3 +202,5 @@ $("#again").addEventListener("click", () => { $("#done").close(); scrollTo({ top
 $("#setup").hidden = configured;
 $("#menu").append(...DRINKS.map(buildCard));
 render();
+showName();
+if (!customer) askName();

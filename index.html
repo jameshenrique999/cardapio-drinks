@@ -8,13 +8,14 @@
   <title>Carta de Drinks</title>
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/base.css?v=2">
+  <link rel="stylesheet" href="css/menu.css?v=2">
 </head>
 <body>
   <header class="intro">
     <h1>Carta de Drinks</h1>
     <p>Escolha o seu, diga como prefere e peça daqui mesmo.</p>
+    <p id="hello" class="hello" hidden>Olá, <strong data-name></strong> <button class="btn-text" type="button" data-rename>Trocar nome</button></p>
   </header>
 
   <p id="setup" class="notice" hidden>O cardápio ainda não está recebendo pedidos. Falta conectar o banco de dados.</p>
@@ -27,6 +28,18 @@
     </button>
   </div>
 
+  <dialog id="welcome" class="sheet" aria-labelledby="welcome-title">
+    <form id="welcome-form" novalidate>
+      <h2 id="welcome-title">Como você se chama?</h2>
+      <p class="owner">Seu nome vai em todos os pedidos, para o bar saber de quem é cada drink.</p>
+      <label class="field">Seu nome
+        <input id="name" name="name" maxlength="60" autocomplete="name" enterkeyhint="done" required>
+      </label>
+      <p id="name-error" class="error" role="alert" hidden>Escreva seu nome para continuar.</p>
+      <button class="btn btn-gold" type="submit">Continuar</button>
+    </form>
+  </dialog>
+
   <dialog id="order" class="sheet" aria-labelledby="order-title">
     <form id="order-form" novalidate>
       <div class="sheet-head">
@@ -34,11 +47,10 @@
         <button id="close-order" class="btn-text" type="button">Voltar</button>
       </div>
       <ul id="summary" class="summary"></ul>
-      <label class="field">Seu nome
-        <input id="name" name="name" maxlength="60" autocomplete="given-name" enterkeyhint="send" required>
-      </label>
+      <p class="owner">Pedido em nome de <strong data-name></strong> <button class="btn-text" type="button" data-rename>Trocar</button></p>
       <p id="order-error" class="error" role="alert" hidden></p>
       <button id="send" class="btn btn-gold" type="submit">Enviar pedido</button>
+      <button id="discard" class="btn btn-cancel" type="button">Cancelar pedido</button>
     </form>
   </dialog>
 
@@ -51,6 +63,6 @@
     <button id="again" class="btn btn-gold" type="button">Voltar ao cardápio</button>
   </dialog>
 
-  <script type="module" src="js/menu.js"></script>
+  <script type="module" src="js/menu.js?v=2"></script>
 </body>
 </html>

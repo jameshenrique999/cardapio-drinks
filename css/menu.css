@@ -2,6 +2,10 @@
 .intro h1 { font-size: clamp(2.7rem, 11vw, 4.6rem); color: var(--gold-soft); }
 .intro p { margin-top: 10px; color: var(--muted); font-size: 1.08rem; max-width: 34ch; }
 
+.intro .hello { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; max-width: none; color: var(--text); overflow-wrap: anywhere; }
+.owner { color: var(--muted); overflow-wrap: anywhere; }
+.owner strong { color: var(--text); }
+
 .menu { max-width: 1120px; margin: 0 auto; padding: 0 16px; display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); align-items: start; }
 .card { background: var(--graphite); border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .2s; }
 .card.is-picked { box-shadow: 0 0 0 2px var(--gold); }
@@ -28,6 +32,9 @@
 .summary-qty { color: var(--gold-soft); font-weight: 700; min-width: 2.2em; }
 .summary strong { font-weight: 600; }
 .summary p { color: var(--muted); font-size: .92rem; }
+
+.btn-cancel { margin-top: -6px; background: transparent; border-color: var(--line); color: var(--red); }
+.btn-cancel:hover:not(:disabled) { background: var(--raised); }
 
 .done { text-align: center; }
 .done > * + * { margin-top: 14px; }

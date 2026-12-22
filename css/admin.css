@@ -24,10 +24,16 @@
 .board { display: grid; grid-template-columns: minmax(320px, 5fr) 7fr; gap: 20px; align-items: start; }
 .list { display: grid; gap: 10px; }
 .empty { padding: 28px 18px; color: var(--muted); background: var(--graphite); border-radius: 12px; }
-.order { width: 100%; text-align: left; padding: 14px 16px; background: var(--graphite); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.order { background: var(--graphite); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.order-open { display: block; width: 100%; padding: 14px 16px; text-align: left; background: none; border: 0; border-radius: 12px; }
 .order:hover { background: var(--raised); }
-.order[aria-pressed=true] { border-color: var(--text); }
+.quicks { display: flex; gap: 8px; padding: 0 16px 14px; }
+.quick { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--ink); font-weight: 650; }
+.quick.finish { border-color: var(--green); color: var(--green); }
+.quick.cancel { color: var(--red); }
+.quick:hover:not(:disabled) { background: var(--raised); }
 .order.novo { background: #362812; border-color: var(--gold); }
+.order.current { border-color: var(--text); }
 .order.fresh { animation: glow 1.2s ease-in-out 5; }
 @keyframes glow { 50% { box-shadow: 0 0 0 4px #e3a94873; } }
 .order-top { display: flex; align-items: baseline; gap: 10px; }

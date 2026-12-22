@@ -20,6 +20,7 @@ let started = false;
 let loading = false;
 let edits = 0; // mudanças recebidas enquanto uma consulta está em andamento
 const fresh = new Set();
+const saving = new Set(); // pedidos com troca de status em andamento
 
 // --------------------------------------------------------------------- som
 let audio = null;
@@ -150,9 +151,14 @@ function stop() {
 document.addEventListener("visibilitychange", () => { if (!document.hidden && started) load(); });
 
 async function setStatus(order, status) {
-  $("#detail").querySelectorAll(".statuses button").forEach((b) => { b.disabled = true; });
+  if (saving.has(order.id)) return;
+  saving.add(order.id);
+  const fromDetail = $("#detail").contains(document.activeElement);
+  render();
+  if (selected === order.id) $("#detail").querySelectorAll(".statuses button").forEach((b) => { b.disabled = true; });
   edits++;
   const { data, error } = await db.from("orders").update({ status }).eq("id", order.id).select("id, status");
+  saving.delete(order.id);
   if (error || !data.length) {
     console.error(error);
     render();
@@ -163,7 +169,7 @@ async function setStatus(order, status) {
   const current = orders.get(order.id);
   if (current) orders.set(order.id, { ...current, status });
   render();
-  $("#detail").querySelector(".statuses [aria-pressed=true]")?.focus({ preventScroll: true });
+  if (fromDetail) $("#detail").querySelector(".statuses [aria-pressed=true]")?.focus({ preventScroll: true });
 }
 
 // -------------------------------------------------------------------- tela
@@ -185,16 +191,21 @@ function open(id) {
 }
 
 function orderCard(o) {
-  return h("button", {
-    class: `order ${o.status} ${fresh.has(o.id) ? "fresh" : ""}`, type: "button", "data-id": o.id,
-    "aria-pressed": String(o.id === selected), onclick: () => open(o.id),
-  },
+  const isOpen = OPEN.includes(o.status);
+  const quick = (label, status, style) => h("button", {
+    class: `quick ${style}`, type: "button", disabled: saving.has(o.id),
+    "aria-label": `${label} pedido nº ${o.id}, ${o.customer_name}`, onclick: () => setStatus(o, status),
+  }, label);
+  return h("article", {
+    class: `order ${o.status} ${fresh.has(o.id) ? "fresh" : ""} ${o.id === selected ? "current" : ""}`, "data-id": o.id,
+  }, h("button", { class: "order-open", type: "button", "aria-pressed": String(o.id === selected), onclick: () => open(o.id) },
   h("span", { class: "order-top" },
     h("span", { class: "order-num" }, `Nº ${o.id}`), h("strong", {}, o.customer_name),
     h("span", { class: "order-time" }, time(o.created_at))),
   h("span", { class: "order-items" }, o.items.map((i) =>
     h("span", {}, `${i.quantity}× ${i.name}`, i.notes && h("span", { class: "note" }, `: ${i.notes}`)))),
-  h("span", { class: `tag ${o.status}` }, STATUS[o.status]));
+  h("span", { class: `tag ${o.status}` }, STATUS[o.status])),
+  isOpen && h("div", { class: "quicks" }, quick("Concluir", "concluido", "finish"), quick("Cancelar", "cancelado", "cancel")));
 }
 
 function detailView(o) {
@@ -233,7 +244,7 @@ function render() {
   const rows = visible();
   $("#list").replaceChildren(...(rows.length ? rows.map(orderCard)
     : [h("p", { class: "empty" }, orders.size ? "Nenhum pedido neste filtro." : "Nenhum pedido ainda. Eles aparecem aqui sozinhos.")]));
-  if (focused) $("#list").querySelector(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
+  if (focused) $("#list").querySelector(`[data-id="${focused}"] .order-open`)?.focus({ preventScroll: true });
 
   // Só redesenha o detalhe quando ele muda, para não perder a posição da leitura.
   const order = orders.get(selected);
