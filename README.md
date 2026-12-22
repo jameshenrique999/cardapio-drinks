@@ -12,7 +12,7 @@ HTML, CSS e JavaScript puros, sem etapa de build. O Supabase cuida do banco, do 
 1. Crie um projeto em <https://supabase.com/dashboard> (plano gratuito, região São Paulo).
 2. **SQL Editor > New query**: cole todo o `supabase/schema.sql` e clique em **Run**.
 3. **Authentication > Users > Add user > Create new user**:
-   - E-mail: `james@admin.com` (é só um identificador interno, não recebe mensagens)
+   - E-mail: `james@admin.com` (é só um identificador interno; não use a recuperação de senha por e-mail, porque esse domínio não é seu)
    - Senha: a que você escolher, com 6 caracteres ou mais. O Supabase recusa `admin`, que tem 5.
    - Marque **Auto Confirm User**.
 4. **SQL Editor**: rode `supabase/admin.sql`. O resultado precisa mostrar uma linha com o e-mail acima.
