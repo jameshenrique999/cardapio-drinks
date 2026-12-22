@@ -1,9 +1,9 @@
--- Rode DEPOIS de criar o usuário james@drinks.example.com em
+-- Rode DEPOIS de criar o usuário james@admin.com em
 -- Authentication > Users > Add user (com "Auto Confirm User" marcado).
 -- O resultado deve mostrar uma linha. Se vier vazio, o usuário ainda não existe.
 
 insert into public.admins (user_id)
-select id from auth.users where email = 'james@drinks.example.com'
+select id from auth.users where email = 'james@admin.com'
 on conflict (user_id) do nothing;
 
 select u.email as administrador
