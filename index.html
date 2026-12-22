@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100f0e">
+  <meta name="robots" content="noindex">
+  <title>Carta de Drinks</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+  <header class="intro">
+    <h1>Carta de Drinks</h1>
+    <p>Escolha o seu, diga como prefere e peça daqui mesmo.</p>
+  </header>
+
+  <p id="setup" class="notice" hidden>O cardápio ainda não está recebendo pedidos. Falta conectar o banco de dados.</p>
+  <main id="menu" class="menu"></main>
+  <footer class="foot">Fotos ilustrativas. Somente para maiores de 18 anos. Se beber, não dirija.</footer>
+
+  <div id="bar" class="bar" hidden>
+    <button id="open-order" class="btn btn-gold" type="button">
+      <span>Ver pedido</span><span id="bar-count"></span>
+    </button>
+  </div>
+
+  <dialog id="order" class="sheet" aria-labelledby="order-title">
+    <form id="order-form" novalidate>
+      <div class="sheet-head">
+        <h2 id="order-title">Seu pedido</h2>
+        <button id="close-order" class="btn-text" type="button">Voltar</button>
+      </div>
+      <ul id="summary" class="summary"></ul>
+      <label class="field">Seu nome
+        <input id="name" name="name" maxlength="60" autocomplete="given-name" enterkeyhint="send" required>
+      </label>
+      <p id="order-error" class="error" role="alert" hidden></p>
+      <button id="send" class="btn btn-gold" type="submit">Enviar pedido</button>
+    </form>
+  </dialog>
+
+  <dialog id="done" class="sheet done" aria-labelledby="done-title">
+    <svg viewBox="0 0 64 64" class="done-mark" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="m20 33 9 9 16-19"/></svg>
+    <h2 id="done-title">Pedido recebido</h2>
+    <p class="done-number">Nº <span id="done-id"></span></p>
+    <p id="done-text"></p>
+    <ul id="done-items" class="summary"></ul>
+    <button id="again" class="btn btn-gold" type="button">Voltar ao cardápio</button>
+  </dialog>
+
+  <script type="module" src="js/menu.js"></script>
+</body>
+</html>

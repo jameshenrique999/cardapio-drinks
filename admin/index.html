@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100f0e">
+  <meta name="robots" content="noindex">
+  <title>Painel do bar</title>
+  <link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <form id="login-form">
+      <h1>Painel do bar</h1>
+      <p id="setup" class="notice" hidden>Falta preencher js/config.js com a URL e a chave pública do Supabase.</p>
+      <label class="field">Usuário <input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="field">Senha <input id="pass" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button class="btn btn-gold" type="submit">Entrar</button>
+    </form>
+  </main>
+
+  <div id="panel" hidden>
+    <header class="top">
+      <h1>Painel do bar</h1>
+      <p id="live" class="live" role="status">Conectando…</p>
+      <nav>
+        <button id="sound" class="btn-text" type="button">Ativar som</button>
+        <button id="open-pass" class="btn-text" type="button">Alterar senha</button>
+        <button id="logout" class="btn-text" type="button">Sair</button>
+      </nav>
+    </header>
+    <p id="load-error" class="notice" role="alert" hidden></p>
+    <dl id="stats" class="stats"></dl>
+    <div id="filters" class="filters" role="group" aria-label="Filtrar pedidos"></div>
+    <div class="board">
+      <section id="list" class="list" aria-label="Pedidos"></section>
+      <section id="detail" class="detail" aria-label="Detalhes do pedido"></section>
+    </div>
+  </div>
+
+  <div id="alerts" class="alerts" role="alert"></div>
+
+  <dialog id="pass-dialog" class="sheet" aria-labelledby="pass-title">
+    <form id="pass-form">
+      <div class="sheet-head"><h2 id="pass-title">Alterar senha</h2><button id="close-pass" class="btn-text" type="button">Fechar</button></div>
+      <label class="field">Senha atual <input id="pass-old" type="password" autocomplete="current-password" required></label>
+      <label class="field">Nova senha <input id="pass-new" type="password" minlength="6" autocomplete="new-password" required></label>
+      <label class="field">Repita a nova senha <input id="pass-again" type="password" minlength="6" autocomplete="new-password" required></label>
+      <p id="pass-msg" role="alert" hidden></p>
+      <button class="btn btn-gold" type="submit">Salvar senha</button>
+    </form>
+  </dialog>
+
+  <script src="../vendor/supabase.js"></script>
+  <script type="module" src="../js/admin.js"></script>
+</body>
+</html>
